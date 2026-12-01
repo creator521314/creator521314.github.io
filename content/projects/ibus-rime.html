@@ -94,7 +94,7 @@ back_label: 返回首页
         </tr>
         <tr>
           <td>模糊音</td>
-          <td>zh-z / ch-c / sh-s、n-l、en-eng / in-ing、an-ang（鼻韵母单向）</td>
+          <td>关闭，保持精确拼音（模糊音会把 dan 也算成 dang，容易误配）</td>
         </tr>
         <tr>
           <td>词库</td>
@@ -107,19 +107,14 @@ back_label: 返回首页
 
 <section>
   <h2>配置片段</h2>
-  <p class="section-note">模糊音用 <code>fuzz/</code> 追加，鼻韵母只做「少打 g」单向。</p>
+  <p class="section-note">模糊音默认关闭，配置里只开用户词库。</p>
   <pre><code># luna_pinyin_simp.custom.yaml
 patch:
-  "speller/algebra/+":
-    - fuzz/^([zcs])h/$1/
-    - fuzz/([ei])ng$/$1n/     # shen 可出「生」，sheng 不会出「神」
-    - fuzz/([a])ng$/$1n/      # dan 可出「当」，dang 不会出「但」
-  "translator/enable_user_dict": true</code></pre>
+  "translator/enable_user_dict": true   # 只记录词频，不做模糊匹配</code></pre>
   <p class="note">
-    <code>fuzz/</code> 会把拼式标记为模糊，造句时精确拼式优先；<code>derive/</code> 生成的变体与精确拼式同权，
-    <code>an-ang</code> 这类高频对立会让「丹阳市」抢走「当阳市」。鼻韵母不做反向，否则输入 <code>dang</code>
-    时「但 / 丹 / 单」会按词频排到第一位。另：必须用 <code>/+</code> 追加，直接替换会让 YAML 解析失败，
-    还会丢掉方案自带的简拼和纠错。
+    Rime 没有「精确优先」：开启模糊音后，近似拼式会和精确拼式一起排序，输入 <code>dang</code> 可能先出
+    「但 / 丹」。确实需要时用 <code>fuzz/</code> 而不是 <code>derive/</code>，并且鼻韵母只保留「少打 g」方向。
+    另：必须用 <code>/+</code> 追加，直接替换会让 YAML 解析失败，还会丢掉方案自带的简拼和纠错。
   </p>
 </section>
 
@@ -133,7 +128,7 @@ patch:
         <span>完整记录：症状、根因、配置、排错与回退</span>
       </div>
       <div class="file-meta">
-        <span>8.0 KB</span>
+        <span>7.9 KB</span>
         <a href="/viewer.html?p=ibus-rime&amp;f=README.md">查看</a>
         <a href="files/README.md" download>下载</a>
       </div>
@@ -174,10 +169,10 @@ patch:
     <li>
       <div class="file-info">
         <code>config/luna_pinyin_simp.custom.yaml</code>
-        <span>方案级配置快照：模糊音与用户词库</span>
+        <span>方案级配置快照：用户词库（模糊音关闭）</span>
       </div>
       <div class="file-meta">
-        <span>302 B</span>
+        <span>136 B</span>
         <a href="/viewer.html?p=ibus-rime&amp;f=config/luna_pinyin_simp.custom.yaml">查看</a>
         <a href="files/config/luna_pinyin_simp.custom.yaml" download>下载</a>
       </div>
@@ -209,8 +204,8 @@ ibus restart</code></pre>
     <li>设置里的齿轮点了没反应：<code>rime.xml</code> 没有 <code>&lt;setup&gt;</code> 字段，正常，改 YAML 后部署即可。</li>
     <li>候选全是繁体：用的是 <code>luna_pinyin</code> 而不是 <code>luna_pinyin_simp</code>。</li>
     <li>部署报 <code>end of map not found</code>：<code>algebra</code> 用了替换而不是 <code>/+</code> 追加。</li>
-    <li>输入 <code>dang</code> 却先出「但 / 丹」：<code>an-ang</code> 双向模糊把 <code>dan</code> 也当成 <code>dang</code>；
-      改用 <code>fuzz/</code> 并只保留「少打 g」方向即可。</li>
+    <li>输入 <code>dang</code> 却先出「但 / 丹」：模糊音把 <code>dan</code> 也当成了 <code>dang</code>；
+      关掉模糊音即可（或在开启时用 <code>fuzz/</code> 且只保留「少打 g」方向）。</li>
     <li>「挡严实了」怎么都不出现：它不在 Rime 词典里，用 <code>custom_phrase.txt</code> 固定，
       编码写 <code>dangyanshile</code>（不能带空格），重新部署后就是第一候选。</li>
     <li>用户词库不增长：部署没成功，确认 <code>build/</code> 里有对应的 <code>.schema.yaml</code>。</li>
